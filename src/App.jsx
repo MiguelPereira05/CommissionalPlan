@@ -40,19 +40,43 @@ const getActiveRateForCard = (card, cards, monthKey) => {
   const ratio17Over15 = card15MonthlyFiles === 0 ? 0 : card17MonthlyFiles / card15MonthlyFiles
 
   if (card.id === 15) {
-    if (ratio17Over15 >= 0.2) {
+    if (ratio17Over15 >= 0.28) {
       return 1
     }
 
-    return ratio16Over15 >= 1 ? 0.5 : 0.25
+    if (ratio16Over15 >= 2 || ratio17Over15 >= 0.25) {
+      return 0.75
+    }
+
+    if (ratio16Over15 >= 1) {
+      return 0.5
+    }
+
+    return 0.25
   }
 
   if (card.id === 16) {
-    return ratio16Over15 >= 1 ? 0.4 : 0.2
+    if (ratio16Over15 >= 2) {
+      return 0.5
+    }
+
+    if (ratio16Over15 >= 1) {
+      return 0.25
+    }
+
+    return 0
   }
 
   if (card.id === 17) {
-    return ratio17Over15 >= 0.2 ? 5 : 3
+    if (ratio17Over15 >= 0.28) {
+      return 6
+    }
+
+    if (ratio17Over15 >= 0.25) {
+      return 3
+    }
+
+    return 0
   }
 
   const filesInSelectedMonth = getFilesInMonth(card.commissions, monthKey)
@@ -67,10 +91,10 @@ const initialCards = [
     title: 'Angariações 2P/3P/YORN',
     defaultRatePerFile: 2,
     rateRules: [
-      { minFiles: 0, maxFiles: 4, rate: 2 },
-      { minFiles: 5, maxFiles: 8, rate: 4 },
-      { minFiles: 9, maxFiles: 12, rate: 5 },
-      { minFiles: 13, maxFiles: Infinity, rate: 7 },
+      { minFiles: 0, maxFiles: 5, rate: 2 },
+      { minFiles: 6, maxFiles: 9, rate: 4 },
+      { minFiles: 10, maxFiles: 14, rate: 5 },
+      { minFiles: 15, maxFiles: Infinity, rate: 6 },
     ],
     commissions: {},
   },
@@ -95,9 +119,9 @@ const initialCards = [
     title: 'Angariações 4P',
     defaultRatePerFile: 10,
     rateRules: [
-      {minFiles: 5, maxFiles: 8, rate: 20},
-      {minFiles: 9, maxFiles: 12, rate: 25},
-      {minFiles: 13, maxFiles: Infinity, rate: 30},
+      {minFiles: 6, maxFiles: 9, rate: 20},
+      {minFiles: 10, maxFiles: 14, rate: 25},
+      {minFiles: 15, maxFiles: Infinity, rate: 30},
     ],
     commissions: {},
   },
@@ -120,7 +144,7 @@ const initialCards = [
   {
     id: 7,
     title: 'Angariações Movel Pós-Pagas',
-    defaultRatePerFile: 2.5,
+    defaultRatePerFile: 3,
     rateRules: [],
     commissions: {},
   },
@@ -160,7 +184,7 @@ const initialCards = [
   {
     id: 12,
     title: 'Portabilidade Movel Pós-Pagas (numero adicional)',
-    defaultRatePerFile: 0.5,
+    defaultRatePerFile: 1,
     rateRules: [],
     commissions: {},
   },
@@ -192,7 +216,7 @@ const initialCards = [
   {
     id: 16,
     title: 'Acessorios',
-    defaultRatePerFile: 0.2,
+    defaultRatePerFile: 0,
     rateRules: [],
     commissions: {},
   },
@@ -200,7 +224,7 @@ const initialCards = [
   {
     id: 17,
     title: 'Seguro Telemovel',
-    defaultRatePerFile: 3,
+    defaultRatePerFile: 0,
     rateRules: [],
     commissions: {},
   },
@@ -249,6 +273,22 @@ const initialCards = [
     id: 23,
     title: 'Energia (Serviço assistencia tecnica)',
     defaultRatePerFile: 0.5,
+    rateRules: [],
+    commissions: {},
+  },
+
+  {
+    id: 24,
+    title: 'Prosegur',
+    defaultRatePerFile: 65,
+    rateRules: [],
+    commissions: {},
+  },
+
+  {
+    id: 25,
+    title: 'Prosegur Lead',
+    defaultRatePerFile: 15,
     rateRules: [],
     commissions: {},
   },
