@@ -318,6 +318,7 @@ function App() {
   const [isCardsLoaded, setIsCardsLoaded] = useState(false)
   const saveTimeoutRef = useRef(null)
   const displayedSelectedDate = formatDateForDisplay(selectedDate)
+  const selectedYear = selectedDate.slice(0, 4)
   const selectedMonthKey = selectedDate.slice(0, 7)
   const monthLabel = new Intl.DateTimeFormat('en-GB', {
     month: 'long',
@@ -335,6 +336,31 @@ function App() {
 
     return total + filesInSelectedMonth * activeRatePerFile
   }, 0)
+
+  const monthlySummary = useMemo(() => {
+    return Array.from({ length: 12 }, (_, index) => {
+      const monthNumber = String(index + 1).padStart(2, '0')
+      const monthKey = `${selectedYear}-${monthNumber}`
+      const label = new Intl.DateTimeFormat('pt-PT', {
+        month: 'short',
+      }).format(new Date(`${monthKey}-01T00:00:00`))
+
+      const total = cards.reduce((monthTotal, card) => {
+        const filesInMonth = getFilesInMonth(card.commissions, monthKey)
+        const activeRatePerFile = getActiveRateForCard(card, cards, monthKey)
+
+        return monthTotal + filesInMonth * activeRatePerFile
+      }, 0)
+
+      return {
+        monthKey,
+        label,
+        total,
+      }
+    })
+  }, [cards, selectedYear])
+
+  const yearlyTotalCommission = monthlySummary.reduce((total, month) => total + month.total, 0)
 
   const updateSubmittedFiles = (cardId, direction) => {
     if (!isAuthenticated) {
@@ -479,19 +505,48 @@ function App() {
             </p>
           </article>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {cards.map((card) => (
-              <CommitionCard
-                key={card.id}
-                title={card.title}
-                activeRatePerFile={getActiveRateForCard(card, cards, selectedMonthKey)}
-                selectedDate={selectedDate}
-                commissions={card.commissions}
-                canEdit={isAuthenticated}
-                onIncrement={() => updateSubmittedFiles(card.id, 'increment')}
-                onDecrement={() => updateSubmittedFiles(card.id, 'decrement')}
-              />
-            ))}
+          <div className="grid gap-6 lg:grid-cols-[240px_1fr] items-start">
+            <aside className="rounded-2xl bg-white shadow-md p-4 border border-gray-100 lg:sticky lg:top-6">
+              <p className="text-sm text-gray-500">Resumo Anual ({selectedYear})</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1 mb-4">
+                {currencyFormatter.format(yearlyTotalCommission)}
+              </p>
+
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-gray-500 border-b border-gray-200">
+                    <th className="py-2 font-medium">Mês</th>
+                    <th className="py-2 font-medium text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {monthlySummary.map((month) => (
+                    <tr
+                      key={month.monthKey}
+                      className={month.monthKey === selectedMonthKey ? 'bg-blue-50 font-semibold' : 'text-gray-700'}
+                    >
+                      <td className="py-1.5 capitalize">{month.label}</td>
+                      <td className="py-1.5 text-right">{currencyFormatter.format(month.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </aside>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {cards.map((card) => (
+                <CommitionCard
+                  key={card.id}
+                  title={card.title}
+                  activeRatePerFile={getActiveRateForCard(card, cards, selectedMonthKey)}
+                  selectedDate={selectedDate}
+                  commissions={card.commissions}
+                  canEdit={isAuthenticated}
+                  onIncrement={() => updateSubmittedFiles(card.id, 'increment')}
+                  onDecrement={() => updateSubmittedFiles(card.id, 'decrement')}
+                />
+              ))}
+            </div>
           </div>
         </section>
       </main>
